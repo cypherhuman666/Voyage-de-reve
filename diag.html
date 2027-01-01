@@ -1,0 +1,24 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diagnostic Compagnon</title>
+<style>body{font:16px/1.5 system-ui;margin:0;padding:16px;background:#f5efe6;color:#27221c}h1{font-size:22px}pre{background:#fffdf9;padding:12px;border-radius:12px;white-space:pre-wrap;word-break:break-word;font-size:13px}button,a.b{display:block;width:100%;margin:8px 0;padding:14px;border:0;border-radius:14px;background:#b5502e;color:#fff;font:600 16px system-ui;text-align:center;text-decoration:none}button.g{background:#ece4d6;color:#27221c}</style></head><body>
+<h1>Diagnostic du Compagnon</h1><pre id="out">Analyse…</pre>
+<button id="fix">🛠 Réparer le cache (garde vos voyages et vos modèles IA)</button>
+<button class="g" id="exp">💾 Exporter mes données (JSON)</button>
+<a class="b" href="./">Ouvrir l'application</a>
+<script>
+const out=document.getElementById('out');const L=[];const log=t=>{L.push(t);out.textContent=L.join('\n')};
+const wait=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('délai dépassé')),ms))]);
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('compagnon-v8');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('bloquée'))})}
+function all(db,s){return new Promise((res,rej)=>{const t=db.transaction(s,'readonly').objectStore(s).getAll();t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})}
+(async()=>{
+ log('Adresse : '+location.href);log('Navigateur : '+navigator.userAgent.slice(0,90));log('WebGPU : '+(navigator.gpu?'oui':'non'));
+ try{const regs=await navigator.serviceWorker.getRegistrations();log('Service worker : '+regs.length+' enregistré(s)')}catch(e){log('Service worker : '+e.message)}
+ try{const k=await caches.keys();log('Caches : '+(k.join(', ')||'aucun'))}catch(e){log('Caches : '+e.message)}
+ try{const e=await navigator.storage.estimate();log('Stockage : '+Math.round(e.usage/1048576)+' Mo sur '+Math.round(e.quota/1048576)+' Mo')}catch(e){}
+ try{const r=await fetch('index.html?t='+Date.now(),{cache:'no-store'});const t=await r.text();const v=(t.match(/Version (\d[\d.]*)/)||[])[1];log('index.html : '+t.length+' caractères, version '+(v||'inconnue')+(t.length<100000?'  ⚠ fichier trop petit ou incomplet':''));
+  const sc=[...t.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map(m=>m[1]);let ok=true;sc.forEach((s,i)=>{try{new Function(s)}catch(e){ok=false;log('⚠ Erreur de syntaxe dans le script '+(i+1)+' : '+e.message)}});if(ok)log('Scripts : syntaxe correcte')}catch(e){log('index.html : '+e.message)}
+ try{const db=await wait(openDB(),5000);const n={};for(const s of['projets','fiches','media']){try{n[s]=(await all(db,s)).length}catch(e){n[s]='?'}}log('Base locale : ouverte — '+n.projets+' projet(s), '+n.fiches+' fiche(s), '+n.media+' photo(s)');db.close()}catch(e){log('Base locale : ⚠ '+e.message)}
+})();
+document.getElementById('fix').onclick=async()=>{try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())if(!/webllm/i.test(k)&&k!=='cdn-libs')await caches.delete(k)}catch(e){}location.replace('./?t='+Date.now())};
+document.getElementById('exp').onclick=async()=>{try{const db=await wait(openDB(),5000);const P=await all(db,'projets'),F=await all(db,'fiches'),M=await all(db,'media');const media=[];for(const x of M)media.push({id:x.id,data:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(x.blob)})});
+ const b=new Blob([JSON.stringify({app:'compagnon-v8',date:new Date().toISOString(),projets:P,fiches:F,media})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='compagnon-sauvegarde-secours.json';a.click();log('✔ Export lancé ('+F.length+' fiches)')}catch(e){log('Export impossible : '+e.message)}};
+</script></body></html>

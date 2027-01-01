@@ -1,0 +1,29 @@
+COMPAGNON DE VOYAGE - version 11.6
+===================================
+
+CONTENU DU PACKAGE
+  index.html             l'application (environ 145 Ko)
+  sw.js                  mode hors ligne et cache des cartes
+  manifest.webmanifest   installation sur l'ecran d'accueil
+  icon-192.png, icon-512.png   icones
+  diag.html              page de diagnostic et de secours
+  .nojekyll              evite que GitHub Pages retraite les fichiers
+
+MISE EN LIGNE (GitHub Pages)
+  1. Decompressez l'archive sur votre telephone ou ordinateur.
+  2. Dans votre depot GitHub, envoyez TOUS ces fichiers a la racine
+     (Add file > Upload files). Remplacez les anciens.
+  3. Attendez une minute, puis ouvrez l'adresse de l'application
+     et rechargez la page deux fois.
+  4. Tout en bas de l'onglet Plus, vous devez lire : Version 11.6.
+
+EN CAS DE PROBLEME
+  - Ouvrez  .../diag.html  : version, taille du fichier, erreurs, base locale.
+  - Bouton "Reparer le cache" : garde vos voyages et vos modeles d'IA.
+  - Bouton "Exporter mes donnees" : sauvegarde de secours.
+  - Ne videz JAMAIS les donnees du site dans Chrome : cela supprime vos voyages.
+
+VOS DONNEES
+  Elles restent dans le navigateur de votre telephone (IndexedDB). Une mise a jour
+  des fichiers ne les efface pas. Exportez une sauvegarde chaque semaine
+  (Plus > Partage et sauvegarde).
