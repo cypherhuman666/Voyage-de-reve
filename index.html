@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>Mon Compagnon de Voyage</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #151a24;
+      --surface-2: #1c2330;
+      --border: rgba(212, 175, 118, 0.24);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --text: #f4f1ea;
+      --muted: #9da6b5;
+      --gold: #d4af76;
+      --gold-soft: rgba(212, 175, 118, 0.14);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 18px;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background:
+        radial-gradient(950px 540px at 10% -8%, rgba(212, 175, 118, 0.11), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.6 var(--sans);
+      min-height: 100dvh;
+    }
+
+    /* FIXED TOP BAR (NO OVERLAP ON MOBILE) */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: rgba(10, 12, 16, 0.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+      padding: 8px 12px;
+      display: grid;
+      gap: 6px;
+    }
+    .topbar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; min-width: 0; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--gold), #a67c42);
+      color: #0b0d12; display: grid; place-items: center;
+      font: 900 0.95rem/1 var(--serif); flex-shrink: 0;
+    }
+    .brand-title { font: 700 0.96rem/1.1 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold); }
+
+    .top-nav {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-btn {
+      appearance: none; border: 1px solid var(--border-soft); background: var(--surface-2);
+      color: var(--text); font: 600 0.78rem/1 var(--sans);
+      padding: 8px 11px; border-radius: 9px; cursor: pointer; white-space: nowrap;
+      flex: 1 1 auto; text-align: center;
+    }
+    .nav-btn.active { background: var(--gold-soft); border-color: var(--gold); color: #f9e6c4; }
+
+    .app { max-width: 980px; margin: 0 auto; padding: 142px 14px 108px; }
+    .page { display: none; gap: 16px; animation: fadeIn 0.2s ease; }
+    .page.active { display: grid; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border-soft);
+      border-radius: var(--radius); padding: 18px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+    }
+    .card-editorial {
+      background: linear-gradient(155deg, #1b202b 0%, #11151d 100%);
+      border: 1px solid var(--border);
+    }
+    .kicker { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+    h1 { margin: 0 0 6px; font: 700 1.65rem/1.18 var(--serif); }
+    h2 { margin: 0 0 10px; font: 700 1.2rem/1.25 var(--serif); }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+
+    .trip-card {
+      background: var(--surface-2); border: 1px solid var(--border-soft);
+      border-radius: 15px; padding: 14px; display: grid; gap: 8px;
+    }
+    .trip-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .trip-open {
+      background: transparent; border: 0; color: var(--text); text-align: left;
+      cursor: pointer; padding: 0; display: grid; gap: 4px; width: 100%;
+    }
+    .trip-open strong { font: 700 1rem/1.25 var(--serif); color: #f9e6c4; }
+    .trip-open span { font-size: 0.82rem; color: var(--muted); }
+
+    input, select, textarea {
+      width: 100%; background: #0c0f15; color: var(--text);
+      border: 1px solid var(--border-soft); border-radius: 11px;
+      padding: 10px 12px; font: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .btn {
+      appearance: none; border: 1px solid var(--border-soft);
+      background: var(--surface-2); color: var(--text);
+      font: 600 0.84rem/1 var(--sans); padding: 10px 13px;
+      border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn.gold { background: linear-gradient(135deg, #e2c28b, #b68947); color: #0b0d12; border-color: transparent; font-weight: 700; }
+    .btn.danger { border-color: rgba(248,113,113,.45); color: var(--danger); background: rgba(248,113,113,.1); }
+    .btn.small { padding: 7px 10px; font-size: 0.78rem; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .chip {
+      font-size: 0.74rem; font-weight: 600; padding: 4px 10px;
+      border-radius: 999px; border: 1px solid var(--border-soft);
+      background: var(--surface-2); color: var(--text);
+    }
+    .chip.gold { border-color: var(--border); background: var(--gold-soft); color: #f6dfb5; }
+    .chip.active { background: var(--gold); color: #0b0d12; border-color: var(--gold); }
+
+    .stage-card {
+      background: #131822; border: 1px solid var(--border-soft);
+      border-radius: 18px; overflow: hidden; box-shadow: 0 14px 32px rgba(0,0,0,0.42);
+    }
+    .stage-hero {
+      position: relative; height: 136px; overflow: hidden;
+      display: flex; align-items: flex-end; padding: 16px; background: #0d121a;
+    }
+    .stage-hero svg.art, .stage-hero img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .stage-hero-overlay {
+      position: relative; z-index: 2; width: 100%;
+      background: linear-gradient(to top, rgba(10,12,16,0.92), transparent);
+      margin: -16px; padding: 30px 16px 14px;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
+    }
+    .stage-body { padding: 14px 16px 16px; display: grid; gap: 8px; }
+
+    .day-row {
+      display: grid; grid-template-columns: 112px 1fr auto; gap: 10px;
+      align-items: start; padding: 10px 12px;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 11px;
+    }
+    .day-date { font: 700 0.78rem/1.3 var(--sans); color: var(--gold); text-transform: uppercase; }
+    .day-prog { font-size: 0.9rem; line-height: 1.48; }
+    .day-check { width: 19px; height: 19px; accent-color: var(--gold); cursor: pointer; }
+
+    .kpi { background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: 13px; padding: 12px 14px; }
+    .kpi span { display: block; font-size: 0.72rem; text-transform: uppercase; color: var(--muted); }
+    .kpi strong { font: 700 1.2rem/1.25 var(--serif); color: #f7e6c6; }
+
+    .alert-box { border: 1px solid var(--border); background: var(--gold-soft); color: #f7e4c2; border-radius: 12px; padding: 12px 14px; font-size: 0.88rem; }
+    .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: 11px; }
+    .check-item input { width: 18px; height: 18px; accent-color: var(--gold); margin-top: 2px; flex-shrink: 0; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid var(--border-soft); padding: 9px 7px; text-align: left; }
+    th { color: var(--gold); font-size: 0.72rem; text-transform: uppercase; }
+    .table-wrap { overflow-x: auto; }
+    svg.chart { width: 100%; height: 190px; background: #0c0f15; border: 1px solid var(--border-soft); border-radius: 12px; }
+
+    .pager {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(10, 12, 16, 0.94); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 90;
+    }
+    .pager-step { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+    dialog {
+      width: min(94vw, 500px); background: #141923; color: var(--text);
+      border: 1px solid var(--border); border-radius: 18px; padding: 20px;
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.72); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 72px;
+      transform: translateX(-50%) translateY(14px);
+      background: #1b2230; color: #f8e5c2; border: 1px solid var(--gold);
+      padding: 9px 16px; border-radius: 999px; font-weight: 600; font-size: 0.84rem;
+      opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 150;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media print {
+      body { background: #fff !important; color: #16181d !important; font-family: Georgia, serif !important; }
+      .topbar, .pager, .no-print, dialog, .toast { display: none !important; }
+      .app { max-width: 100%; padding: 0; }
+      .page { display: none !important; }
+      #page-vitrine { display: grid !important; gap: 14px; }
+      .card, .stage-card { background: #fff !important; color: #16181d !important; border: 1px solid #d4c4a8 !important; box-shadow: none !important; break-inside: avoid; }
+      .day-check { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand" id="brand-home">
+        <div class="brand-mark">M</div>
+        <div>
+          <div class="brand-title">Mon Compagnon de Voyage</div>
+          <div class="brand-sub">Édition Magazine v7</div>
+        </div>
+      </div>
+      <button class="btn gold small" id="top-new-trip">+ Voyage</button>
+    </div>
+    <nav class="top-nav" aria-label="Navigation">
+      <button class="nav-btn active" data-page="home">Accueil</button>
+      <button class="nav-btn" data-page="import">Importer</button>
+      <button class="nav-btn" data-page="vitrine">Sélection & Planning</button>
+      <button class="nav-btn" data-page="checklist">Oublis & Pays</button>
+      <button class="nav-btn" data-page="budget">Budget</button>
+      <button class="nav-btn" data-page="outils">Outils</button>
+    </nav>
+  </header>
+
+  <main class="app">
+    <!-- 1. ACCUEIL -->
+    <section id="page-home" class="page active">
+      <article class="card card-editorial">
+        <div class="kicker">Vos projets</div>
+        <h1>Un carnet clair, sans mélange de pays.</h1>
+        <p class="muted">Retrouvez vos itinéraires, comparez vos variantes et assemblez votre planning jour par jour.</p>
+      </article>
+
+      <article class="card">
+        <div class="chips" style="justify-content:space-between; margin-bottom:12px;">
+          <h2 style="margin:0;">Voyages enregistrés</h2>
+          <span class="chip gold" id="home-count">0 projet</span>
+        </div>
+        <div id="home-trips" class="grid-2"></div>
+      </article>
+    </section>
+
+    <!-- 2. IMPORTER -->
+    <section id="page-import" class="page">
+      <article class="card card-editorial">
+        <div class="kicker">Classement strict par pays</div>
+        <h1>Importer des idées ou un itinéraire</h1>
+        <div class="grid-3" style="margin:10px 0;">
+          <select id="trip-select"></select>
+          <select id="imp-country">
+            <option value="">Auto-détecter le pays</option>
+            <option value="Corée du Sud">Corée du Sud</option>
+            <option value="Japon">Japon</option>
+            <option value="Thaïlande">Thaïlande</option>
+            <option value="Vietnam">Vietnam</option>
+            <option value="France">France</option>
+          </select>
+          <input id="imp-region" type="text" placeholder="Région / District (optionnel)" />
+        </div>
+        <textarea id="imp-text" rows="8" placeholder="Collez votre texte brut ici. Les liens images cassés et symboles non traduits sont nettoyés, et les doublons sont filtrés."></textarea>
+        <div class="btn-row">
+          <button class="btn gold" id="btn-parse">✨ Classer & Mettre à jour la Vitrine</button>
+          <button class="btn" id="btn-demo">Exemple Corée + Japon</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3. SÉLECTION & PLANNING -->
+    <section id="page-vitrine" class="page">
+      <article class="card card-editorial">
+        <div class="chips" style="justify-content:space-between;">
+          <div>
+            <div class="kicker" id="vit-kicker">Pays de départ</div>
+            <h1 id="vit-title" style="margin-bottom:4px;">Aucun voyage actif</h1>
+            <p class="muted" id="vit-meta" style="margin:0;">Créez ou importez un voyage pour afficher vos étapes.</p>
+          </div>
+          <div class="btn-row no-print" style="margin-top:0;">
+            <select id="vit-start-country" style="width:auto; min-width:170px;" title="Pays de départ"></select>
+            <button class="btn gold small" id="btn-pdf">📄 PDF Magazine</button>
+          </div>
+        </div>
+        <div class="grid-4" id="vit-kpis" style="margin-top:12px;"></div>
+        <div class="chips no-print" id="vit-country-tabs" style="margin-top:12px;"></div>
+      </article>
+
+      <article class="card no-print" id="variants-panel">
+        <div class="chips" style="justify-content:space-between; margin-bottom:8px;">
+          <h2 style="margin:0;">Variantes & arbitrage (coûts, rythme, pour/contre)</h2>
+          <button class="btn small" id="btn-add-variant">+ Ajouter variante</button>
+        </div>
+        <div id="variants-grid" class="grid-2"></div>
+      </article>
+
+      <article class="card card-editorial no-print" id="planner-panel">
+        <div class="chips" style="justify-content:space-between; margin-bottom:8px;">
+          <div>
+            <div class="kicker">Programmation du départ</div>
+            <h2 style="margin:0;">Tableau de bord jour par jour (sans dates imposées)</h2>
+          </div>
+          <div class="btn-row" style="margin-top:0;">
+            <input id="plan-days-count" type="number" min="1" max="180" value="90" style="width:92px;" title="Nombre de jours" />
+            <input id="plan-start-date" type="date" style="width:auto;" title="Date de départ (optionnelle)" />
+            <button class="btn gold small" id="btn-build-board">Générer les cases</button>
+          </div>
+        </div>
+        <p class="muted" style="margin:0 0 10px;">Tant que le billet n'est pas confirmé, laissez la date vide : l'affichage reste en <strong>Pays • Jour X</strong>. Cochez les étapes retenues dans la sélection ci-dessous, puis assignez-les à chaque jour.</p>
+        <div id="planner-grid" class="grid-2"></div>
+      </article>
+
+      <div id="vit-stages" style="display:grid; gap:14px;"></div>
+    </section>
+
+    <!-- 4. OUBLIS & PAYS -->
+    <section id="page-checklist" class="page">
+      <article class="card card-editorial">
+        <div class="kicker">Sécurité & Sérénité</div>
+        <h1>Suggestions & Checklist</h1>
+        <div id="smart-suggestions" style="display:grid; gap:8px; margin-top:10px;"></div>
+      </article>
+      <article class="card">
+        <div class="chips" style="justify-content:space-between; margin-bottom:10px;">
+          <h2 style="margin:0;">Checklist avant départ</h2>
+          <button class="btn small" id="btn-add-check">+ Ajouter</button>
+        </div>
+        <div id="checklist-items" style="display:grid; gap:8px;"></div>
+      </article>
+      <article class="card">
+        <h2>Fiche Pays</h2>
+        <select id="guide-country" style="max-width:260px; margin-bottom:10px;"></select>
+        <div id="guide-grid" class="grid-2"></div>
+      </article>
+    </section>
+
+    <!-- 5. BUDGET -->
+    <section id="page-budget" class="page">
+      <article class="card card-editorial">
+        <div class="chips" style="justify-content:space-between;">
+          <h1 style="margin:0;">Récap & Analyse Budget</h1>
+          <button class="btn gold small" id="btn-add-exp">+ Poste</button>
+        </div>
+        <div class="grid-4" id="budget-kpis" style="margin-top:12px;"></div>
+        <div id="budget-analysis" class="alert-box" style="margin-top:10px;"></div>
+      </article>
+      <article class="card">
+        <svg id="budget-chart" class="chart" viewBox="0 0 800 190"></svg>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table>
+            <thead><tr><th>Poste</th><th>Pays</th><th>Prévu</th><th>Réel</th><th>Payé</th><th></th></tr></thead>
+            <tbody id="exp-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- 6. OUTILS -->
+    <section id="page-outils" class="page">
+      <article class="card">
+        <h2>Sauvegarde & Maintenance</h2>
+        <div class="btn-row">
+          <button class="btn gold" id="btn-export-json">Exporter JSON</button>
+          <button class="btn" id="btn-import-json">Importer JSON</button>
+          <input type="file" id="file-json" accept=".json,application/json" hidden />
+          <button class="btn" id="btn-reload">Vider le cache & recharger</button>
+          <button class="btn danger" id="btn-reset">Tout effacer</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="pager">
+    <button class="btn small" id="btn-prev">← Précédent</button>
+    <div class="pager-step" id="pager-label">1 / 6 • Accueil</div>
+    <button class="btn gold small" id="btn-next">Suivant →</button>
+  </footer>
+
+  <!-- MODAL NOUVEAU VOYAGE AVEC PAYS DE DÉPART -->
+  <dialog id="dlg-trip">
+    <h2>Nouveau voyage</h2>
+    <div style="display:grid; gap:10px;">
+      <input id="nt-name" type="text" placeholder="Nom du voyage (ex : Asie Automne)" />
+      <label class="muted" for="nt-start">Par quel pays voulez-vous commencer ?</label>
+      <select id="nt-start">
+        <option value="Corée du Sud">Corée du Sud</option>
+        <option value="Japon">Japon</option>
+        <option value="Thaïlande">Thaïlande</option>
+        <option value="Vietnam">Vietnam</option>
+        <option value="France">France</option>
+      </select>
+    </div>
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button class="btn" id="nt-cancel">Annuler</button>
+      <button class="btn gold" id="nt-save">Créer</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-exp">
+    <h2>Ajouter un poste budget</h2>
+    <div style="display:grid; gap:10px;">
+      <input id="ex-label" type="text" placeholder="Poste (ex : Vols, Ryokan)" />
+      <input id="ex-country" type="text" placeholder="Pays" />
+      <div class="grid-2">
+        <input id="ex-fore" type="number" placeholder="Prévu (€)" />
+        <input id="ex-act" type="number" placeholder="Réel (€)" />
+      </div>
+      <label style="display:flex; gap:8px; align-items:center;"><input id="ex-paid" type="checkbox" style="width:auto;" /> Déjà payé</label>
+    </div>
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button class="btn" id="ex-cancel">Annuler</button>
+      <button class="btn gold" id="ex-save">Ajouter</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const PAGES = [
+      { id: "home", label: "Accueil" },
+      { id: "import", label: "Importer" },
+      { id: "vitrine", label: "Vitrine" },
+      { id: "checklist", label: "Oublis & Pays" },
+      { id: "budget", label: "Budget" },
+      { id: "outils", label: "Outils" }
+    ];
+
+    const COUNTRY_DICT = [
+      { name: "Corée du Sud", keys: ["corée", "coree", "korea", "séoul", "seoul", "jeonju", "andong", "gyeongju", "busan", "incheon", "hanok", "joseon", "silla", "ktx"] },
+      { name: "Japon", keys: ["japon", "japan", "tokyo", "kyoto", "osaka", "sapporo", "hakodate", "aomori", "morioka", "aizu", "matsumoto", "kanazawa", "hiroshima", "matsue", "matsuyama", "fukuoka", "kumamoto", "kagoshima", "hokkaido", "tōhoku", "tohoku", "kyūshū", "kyushu", "ryokan", "shinkansen"] },
+      { name: "Thaïlande", keys: ["thaïlande", "thailande", "bangkok", "chiang mai", "phuket"] },
+      { name: "Vietnam", keys: ["vietnam", "hanoi", "saigon", "ho chi minh", "hoi an"] },
+      { name: "France", keys: ["france", "paris", "lyon", "besançon", "bretagne"] }
+    ];
+
+    const COUNTRY_GUIDES = {
+      "Corée du Sud": { douane: "Produits frais interdits. Ordonnances en anglais.", meteo: "Mousson juillet–août. Automne idéal.", moeurs: "Deux mains pour donner/recevoir, métro discret.", urgences: "Police : 112 • Urgences : 119" },
+      "Japon": { douane: "Médicaments strictement contrôlés (codéine/pseudoéphédrine).", meteo: "Pluies juin–juillet, typhons août–octobre.", moeurs: "Silence dans les trains, pas de pourboire.", urgences: "Police : 110 • Urgences : 119" },
+      "Thaïlande": { douane: "Vape / e-cigarette strictement interdite.", meteo: "Mousson mai–octobre selon côtes.", moeurs: "Tenue couverte dans les temples.", urgences: "Police : 191 • Tourisme : 1155" },
+      "Vietnam": { douane: "Passeport +6 mois, e-visa selon durée.", meteo: "Climat variable Nord/Centre/Sud.", moeurs: "Prudence circulation, tenue sobre.", urgences: "Police : 113 • Ambulance : 115" },
+      "France": { douane: "UE : carte/passeport valide.", meteo: "Tempéré.", moeurs: "Standards européens.", urgences: "112 / 15 / 17" }
+    };
+
+    const STORAGE_KEY = "mon_compagnon_voyage_v7";
+    let db = loadDB();
+    let currentPage = "home";
+    let countryFilter = "ALL";
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      try {
+        const old = JSON.parse(localStorage.getItem("mon_compagnon_voyage_v5") || "null");
+        if (old && Array.isArray(old.trips)) {
+          return {
+            activeTripId: old.activeTripId || (old.trips[0] && old.trips[0].id) || null,
+            trips: old.trips.map(t => ({ ...t, startCountry: "Corée du Sud", stages: dedupeStages(t.stages || []) }))
+          };
+        }
+      } catch {}
+      for (const k of ["mon_compagnon_voyage_v6", "mon_compagnon_voyage_v5"]) {
+        try {
+          const prev = JSON.parse(localStorage.getItem(k) || "null");
+          if (prev && Array.isArray(prev.trips)) {
+            return {
+              activeTripId: prev.activeTripId || (prev.trips[0] && prev.trips[0].id) || null,
+              trips: prev.trips.map(t => ({ ...t, startCountry: strictCountry(t.startCountry || "Corée du Sud"), stages: dedupeStages(t.stages || []) }))
+            };
+          }
+        } catch {}
+      }
+      return { activeTripId: null, trips: [] };
+    }
+    function saveDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+    function activeTrip() { return db.trips.find(t => t.id === db.activeTripId) || db.trips[0] || null; }
+    function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    function eur(n) { return `${Number(n || 0).toFixed(0)} €`; }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(window.__tt); window.__tt = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function hasCJK(str) { return /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(str || ""); }
+
+    function cleanNoise(raw) {
+      return raw
+        .replace(/!?\[[^\]]*\]\([^)]*\)/g, "")
+        .replace(/!?\[[^\]]*\]\(/g, "")
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/\*\*/g, "")
+        .replace(/\\([.#\-[\]])/g, "$1")
+        .trim();
+    }
+
+    function detectCountry(text, fallback = "") {
+      if (fallback && fallback.trim()) return fallback.trim();
+      const low = text.toLowerCase();
+      let best = "Autre", scoreMax = 0;
+      for (const c of COUNTRY_DICT) {
+        const sc = c.keys.reduce((s, k) => s + (low.includes(k) ? 1 : 0), 0);
+        if (sc > scoreMax) { scoreMax = sc; best = c.name; }
+      }
+      return best;
+    }
+
+    function parseRawText(raw, forcedCountry = "", region = "") {
+      const cleaned = cleanNoise(raw);
+      const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const stages = [];
+      let cur = null;
+
+      const flush = () => {
+        if (cur && (cur.days.length || cur.notes.length)) {
+          cur.country = detectCountry(cur.title + " " + cur.days.map(d => d.prog).join(" "), forcedCountry || cur.country);
+          stages.push(cur);
+        }
+      };
+
+      for (const line of lines) {
+        const h = line.match(/^#{2,3}\s*(.+?)(?:\s*[–—-]\s*(\d+)\s*nuits?)?$/i);
+        if (h) {
+          const title = h[1].trim();
+          if (/(vue générale|récapitulatif|ce que je veux|hébergement|fil conducteur|ce que je retiens|mon avis|les transports)/i.test(title)) continue;
+          flush();
+          cur = {
+            id: "st-" + Date.now() + Math.random().toString(36).slice(2, 6),
+            title,
+            nights: h[2] ? Number(h[2]) : null,
+            country: detectCountry(title, forcedCountry),
+            region: region.trim(),
+            days: [],
+            notes: [],
+            photo: null
+          };
+          continue;
+        }
+        if (!cur) {
+          cur = { id: "st-" + Date.now() + Math.random().toString(36).slice(2, 6), title: "Notes clés", nights: null, country: detectCountry(line, forcedCountry), region: region.trim(), days: [], notes: [], photo: null };
+        }
+        if (line.startsWith("|")) {
+          if (/^\|[\s\-:|]+\|$/.test(line)) continue;
+          const cols = line.split("|").map(c => c.trim()).filter(Boolean);
+          if (cols.length >= 2 && !/^(date|étape|ville)$/i.test(cols[0])) {
+            const prog = cols.slice(1).join(" • ");
+            cur.days.push({ id: "d-" + Math.random().toString(36).slice(2, 7), date: cols[0], prog: hasCJK(prog) ? "Lien/source externe non traduite (nettoyée)" : prog, done: false });
+          }
+          continue;
+        }
+        const dm = line.match(/^(Jour\s+\d+[^\n:–—-]*)\s*[–—:-]\s*(.+)$/i);
+        if (dm) {
+          cur.days.push({ id: "d-" + Math.random().toString(36).slice(2, 7), date: dm[1].trim(), prog: dm[2].trim(), done: false });
+          continue;
+        }
+        if (/^[*\-•]\s+/.test(line)) {
+          const txt = line.replace(/^[*\-•]\s+/, "").trim();
+          if (hasCJK(txt)) continue;
+          if (cur.days.length && txt.length < 180) cur.days[cur.days.length - 1].prog += " • " + txt;
+          else if (txt.length < 220) cur.notes.push(txt);
+        }
+      }
+      flush();
+      return stages;
+    }
+
+    function dedupeStages(stages) {
+      const seen = new Set();
+      return stages.filter(s => {
+        const key = `${(s.country||"").toLowerCase()}::${(s.title||"").toLowerCase().replace(/^\d+\.\s*/, "")}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    function makePostcardSVG(title, country) {
+      const pal = { "Corée du Sud": ["#13242b", "#d4af76"], "Japon": ["#1a2234", "#d4af76"], "Thaïlande": ["#1f1c2e", "#e2b86d"], "Vietnam": ["#17251f", "#d4af76"], "France": ["#1d2230", "#d4af76"] };
+      const [bg, gold] = pal[country] || ["#1b2230", "#d4af76"];
+      const seed = [...title].reduce((a, c) => a + c.charCodeAt(0), 0);
+      return `<svg class="art" viewBox="0 0 800 180" preserveAspectRatio="xMidYMid slice">
+        <rect width="800" height="180" fill="${bg}"/>
+        <circle cx="${180 + (seed % 420)}" cy="66" r="32" fill="${gold}" opacity="0.35"/>
+        <path d="M0 180 L0 112 Q240 65 480 110 T800 95 L800 180 Z" fill="#0b0e14"/>
+      </svg>`;
+    }
+
+    function go(pageId) {
+      currentPage = pageId;
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + pageId).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.page === pageId));
+      const idx = PAGES.findIndex(p => p.id === pageId);
+      document.getElementById("pager-label").textContent = `${idx + 1} / ${PAGES.length} • ${PAGES[idx].label}`;
+      document.getElementById("btn-prev").disabled = idx === 0;
+      document.getElementById("btn-next").disabled = idx === PAGES.length - 1;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderAll();
+    }
+
+    function deleteTrip(tripId) {
+      db.trips = db.trips.filter(t => t.id !== tripId);
+      if (db.activeTripId === tripId) db.activeTripId = db.trips[0] ? db.trips[0].id : null;
+      saveDB();
+      renderAll();
+      toast("Voyage supprimé");
+    }
+
+    function renderHome() {
+      const box = document.getElementById("home-trips");
+      document.getElementById("home-count").textContent = `${db.trips.length} projet${db.trips.length > 1 ? "s" : ""}`;
+      if (!db.trips.length) {
+        box.innerHTML = `<div class="muted">Aucun voyage. Cliquez sur <strong>+ Voyage</strong> en haut pour commencer.</div>`;
+        return;
+      }
+      box.innerHTML = db.trips.map(t => {
+        const countries = [...new Set((t.stages||[]).map(s => s.country))];
+        return `<div class="trip-card">
+          <div class="trip-card-top">
+            <button class="trip-open" data-open="${t.id}">
+              <strong>${esc(t.name)}</strong>
+              <span>Départ : ${esc(t.startCountry || "Non défini")} • ${esc(countries.join(" | ") || "Vide")}</span>
+            </button>
+            <button class="btn small danger" data-del-trip="${t.id}" title="Supprimer en 1 clic">Supprimer</button>
+          </div>
+        </div>`;
+      }).join("");
+      box.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => { db.activeTripId = b.dataset.open; saveDB(); go("vitrine"); }));
+      box.querySelectorAll("[data-del-trip]").forEach(b => b.addEventListener("click", () => deleteTrip(b.dataset.delTrip)));
+    }
+
+    function renderImport() {
+      const trip = activeTrip();
+      const sel = document.getElementById("trip-select");
+      sel.innerHTML = db.trips.length
+        ? db.trips.map(t => `<option value="${t.id}" ${trip && t.id === trip.id ? "selected" : ""}>${esc(t.name)}</option>`).join("")
+        : `<option value="">(Création auto au 1er import)</option>`;
+    }
+
+    function strictCountry(c) {
+      const s = String(c || "").trim();
+      if (!s || s.includes("/")) return "Japon";
+      return s;
+    }
+
+    function stripDatesFromLabel(label, country, planStartDate, dayIndex) {
+      const c = strictCountry(country);
+      if (planStartDate) {
+        const dt = new Date(planStartDate + "T00:00:00");
+        if (!isNaN(dt.getTime())) {
+          dt.setDate(dt.getDate() + dayIndex);
+          const fmt = dt.toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
+          return `${c} • ${fmt}`;
+        }
+      }
+      const m = String(label || "").match(/jour\s*\d+/i);
+      return `${c} • ${m ? m[0].replace(/^j/i, "J") : "Jour " + (dayIndex + 1)}`;
+    }
+
+    function ensureTripDefaults(trip) {
+      if (!Array.isArray(trip.variants) || !trip.variants.length) {
+        trip.variants = [
+          { id: "v1", name: "Variante A — Couplée 90j", costDelta: "Référence", pros: "Continuité culturelle, 1 grand aller-retour", cons: "Visas/logistique multi-pays, rythme dense" },
+          { id: "v2", name: "Variante B — Japon seul / scindé", costDelta: "-15 à -25% estimé", pros: "Moins de transferts, budget plus lisible", cons: "Corée reportée à un second voyage" }
+        ];
+      }
+      if (!trip.planner) trip.planner = { daysCount: 90, startDate: "", selectedStageIds: [], assignments: {} };
+    }
+
+    function renderVariants(trip) {
+      ensureTripDefaults(trip);
+      const box = document.getElementById("variants-grid");
+      box.innerHTML = trip.variants.map(v => `
+        <div class="trip-card">
+          <div class="chips" style="justify-content:space-between;">
+            <strong>${esc(v.name)}</strong>
+            <span class="chip gold">${esc(v.costDelta || "—")}</span>
+          </div>
+          <div class="muted"><strong>Pour :</strong> ${esc(v.pros || "—")}</div>
+          <div class="muted"><strong>Contre :</strong> ${esc(v.cons || "—")}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderPlanner(trip) {
+      ensureTripDefaults(trip);
+      const daysInput = document.getElementById("plan-days-count");
+      const dateInput = document.getElementById("plan-start-date");
+      daysInput.value = trip.planner.daysCount || 90;
+      dateInput.value = trip.planner.startDate || "";
+
+      const selectedStages = (trip.stages || []).filter(s => (trip.planner.selectedStageIds || []).includes(s.id));
+      const pool = selectedStages.length ? selectedStages : (trip.stages || []);
+      const count = Math.min(180, Math.max(1, Number(trip.planner.daysCount || 30)));
+      const previewCount = Math.min(count, 24);
+      const box = document.getElementById("planner-grid");
+
+      if (!pool.length) {
+        box.innerHTML = `<div class="muted">Ajoutez ou cochez des étapes dans la liste ci-dessous pour alimenter les cases jour par jour.</div>`;
+        return;
+      }
+
+      const startC = strictCountry(trip.startCountry || "Corée du Sud");
+      const cards = [];
+      for (let i = 0; i < previewCount; i++) {
+        const key = "day-" + (i + 1);
+        const chosen = trip.planner.assignments[key] || [];
+        const header = stripDatesFromLabel("Jour " + (i + 1), startC, trip.planner.startDate, i);
+        const opts = pool.map(s => {
+          const checked = chosen.includes(s.id) ? "checked" : "";
+          return `<label style="display:flex; gap:6px; align-items:center; font-size:0.8rem; padding:3px 0;">
+            <input type="checkbox" data-assign-day="${key}" data-assign-st="${s.id}" ${checked} style="width:auto;" />
+            <span>[${esc(strictCountry(s.country))}] ${esc(s.title)}</span>
+          </label>`;
+        }).join("");
+        cards.push(`
+          <div class="trip-card">
+            <div class="kicker" style="margin:0;">${esc(header)}</div>
+            <div style="max-height:130px; overflow:auto; padding-right:4px;">${opts}</div>
+          </div>
+        `);
+      }
+      box.innerHTML = cards.join("") + (count > previewCount ? `<div class="muted" style="grid-column:1/-1;">Affichage des ${previewCount} premières cases sur ${count} jours configurés.</div>` : "");
+
+      box.querySelectorAll("[data-assign-day]").forEach(chk => chk.addEventListener("change", () => {
+        const k = chk.dataset.assignDay;
+        const sid = chk.dataset.assignSt;
+        const arr = new Set(trip.planner.assignments[k] || []);
+        if (chk.checked) arr.add(sid); else arr.delete(sid);
+        trip.planner.assignments[k] = [...arr];
+        saveDB();
+      }));
+    }
+
+    function renderVitrine() {
+      const trip = activeTrip();
+      const startSel = document.getElementById("vit-start-country");
+      const tabs = document.getElementById("vit-country-tabs");
+      const list = document.getElementById("vit-stages");
+      const kpis = document.getElementById("vit-kpis");
+
+      if (!trip) {
+        document.getElementById("vit-title").textContent = "Aucun voyage actif";
+        kpis.innerHTML = ""; tabs.innerHTML = ""; list.innerHTML = "";
+        return;
+      }
+      ensureTripDefaults(trip);
+      trip.startCountry = strictCountry(trip.startCountry || "Corée du Sud");
+      (trip.stages || []).forEach(s => { s.country = strictCountry(s.country); });
+
+      const countries = [...new Set((trip.stages||[]).map(s => s.country))];
+      const allCountries = [...new Set([trip.startCountry, ...countries, "Corée du Sud", "Japon"])];
+      startSel.innerHTML = allCountries.map(c => `<option value="${esc(c)}" ${trip.startCountry === c ? "selected" : ""}>Départ : ${esc(c)}</option>`).join("");
+
+      const ordered = [...(trip.stages||[])].sort((a, b) => {
+        if (a.country === trip.startCountry && b.country !== trip.startCountry) return -1;
+        if (b.country === trip.startCountry && a.country !== trip.startCountry) return 1;
+        return a.country.localeCompare(b.country);
+      });
+
+      if (countryFilter !== "ALL" && !countries.includes(countryFilter)) countryFilter = "ALL";
+      const shown = countryFilter === "ALL" ? ordered : ordered.filter(s => s.country === countryFilter);
+
+      document.getElementById("vit-kicker").textContent = `Pays de départ : ${trip.startCountry}`;
+      document.getElementById("vit-title").textContent = trip.name;
+      document.getElementById("vit-meta").textContent = `${countries.length} pays distincts • ${shown.length} étapes affichées`;
+
+      const nights = shown.reduce((a, s) => a + (s.nights || 0), 0);
+      const days = shown.reduce((a, s) => a + (s.days||[]).length, 0);
+      kpis.innerHTML = `
+        <div class="kpi"><span>Pays</span><strong>${countries.length}</strong></div>
+        <div class="kpi"><span>Étapes</span><strong>${shown.length}</strong></div>
+        <div class="kpi"><span>Nuits</span><strong>${nights || "—"}</strong></div>
+        <div class="kpi"><span>Jours</span><strong>${days}</strong></div>
+      `;
+
+      tabs.innerHTML = ["ALL", ...countries].map(c =>
+        `<button class="chip ${countryFilter === c ? "active" : ""}" style="cursor:pointer;" data-cf="${esc(c)}">${c === "ALL" ? "Tous les pays" : esc(c)}</button>`
+      ).join("");
+      tabs.querySelectorAll("[data-cf]").forEach(b => b.addEventListener("click", () => { countryFilter = b.dataset.cf; renderVitrine(); }));
+
+      renderVariants(trip);
+      renderPlanner(trip);
+
+      list.innerHTML = shown.map(s => {
+        const isSelected = (trip.planner.selectedStageIds || []).includes(s.id);
+        return `
+        <article class="stage-card">
+          <div class="stage-hero">
+            ${s.photo ? `<img class="art" src="${s.photo}" alt=""/>` : makePostcardSVG(s.title, s.country)}
+            <div class="stage-hero-overlay">
+              <div>
+                <div class="kicker" style="margin-bottom:2px;">${esc(s.country)}${s.region ? " • " + esc(s.region) : ""}</div>
+                <h2 style="margin:0; color:#fff;">${esc(s.title)}</h2>
+              </div>
+              ${s.nights ? `<span class="chip gold">${s.nights} nuits</span>` : ""}
+            </div>
+          </div>
+          <div class="stage-body">
+            ${(s.days||[]).map((d, idx) => `
+              <div class="day-row">
+                <div class="day-date">${esc(stripDatesFromLabel(d.date, s.country, trip.planner.startDate, idx))}</div>
+                <div class="day-prog">${esc(d.prog)}</div>
+                <input type="checkbox" class="day-check" data-st="${s.id}" data-d="${d.id}" ${d.done ? "checked" : ""}/>
+              </div>
+            `).join("")}
+            <div class="btn-row no-print">
+              <label class="btn small" style="cursor:pointer;"><input type="checkbox" data-pick-st="${s.id}" ${isSelected ? "checked" : ""} style="width:auto;"/> Retenir au planning</label>
+              <label class="btn small" style="cursor:pointer;">📷 Photo locale<input type="file" accept="image/*" hidden data-up="${s.id}"/></label>
+              <button class="btn small danger" data-del-st="${s.id}">Supprimer</button>
+            </div>
+          </div>
+        </article>
+      `}).join("");
+
+      list.querySelectorAll("[data-pick-st]").forEach(chk => chk.addEventListener("change", () => {
+        const set = new Set(trip.planner.selectedStageIds || []);
+        if (chk.checked) set.add(chk.dataset.pickSt); else set.delete(chk.dataset.pickSt);
+        trip.planner.selectedStageIds = [...set];
+        saveDB(); renderPlanner(trip);
+      }));
+
+      list.querySelectorAll("[data-d]").forEach(chk => chk.addEventListener("change", () => {
+        const st = trip.stages.find(x => x.id === chk.dataset.st);
+        const day = st && st.days.find(x => x.id === chk.dataset.d);
+        if (day) { day.done = chk.checked; saveDB(); }
+      }));
+      list.querySelectorAll("[data-del-st]").forEach(btn => btn.addEventListener("click", () => {
+        trip.stages = trip.stages.filter(x => x.id !== btn.dataset.delSt);
+        saveDB(); renderVitrine(); toast("Étape supprimée");
+      }));
+      list.querySelectorAll("[data-up]").forEach(inp => inp.addEventListener("change", async () => {
+        const f = inp.files[0]; if (!f) return;
+        const url = await new Promise(res => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            const k = Math.min(1, 800 / img.width);
+            c.width = img.width * k; c.height = img.height * k;
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            res(c.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = URL.createObjectURL(f);
+        });
+        const st = trip.stages.find(x => x.id === inp.dataset.up);
+        if (st) { st.photo = url; saveDB(); renderVitrine(); }
+      }));
+    }
+
+    function renderChecklist() {
+      const trip = activeTrip();
+      const countries = trip ? [...new Set((trip.stages||[]).map(s => s.country))] : [];
+      const sug = document.getElementById("smart-suggestions");
+      const tips = [];
+      if (countries.includes("Corée du Sud")) tips.push("Corée du Sud : Naver Map / KakaoMap recommandés.");
+      if (countries.includes("Japon")) tips.push("Japon : vérifier les médicaments interdits avant embarquement.");
+      if (!tips.length) tips.push("Astuce : renseignez vos étapes par pays pour déclencher les alertes locales.");
+      sug.innerHTML = tips.map(t => `<div class="alert-box">${esc(t)}</div>`).join("");
+
+      const list = trip ? (trip.checklist || []) : [];
+      document.getElementById("checklist-items").innerHTML = list.map(i => `
+        <label class="check-item"><input type="checkbox" data-chk="${i.id}" ${i.done ? "checked" : ""}/><span>${esc(i.text)}</span></label>
+      `).join("");
+      document.querySelectorAll("[data-chk]").forEach(inp => inp.addEventListener("change", () => {
+        const it = trip.checklist.find(x => x.id === inp.dataset.chk);
+        if (it) { it.done = inp.checked; saveDB(); }
+      }));
+
+      const sel = document.getElementById("guide-country");
+      if (!sel.options.length) sel.innerHTML = Object.keys(COUNTRY_GUIDES).map(k => `<option value="${k}">${k}</option>`).join("");
+      const g = COUNTRY_GUIDES[sel.value] || COUNTRY_GUIDES["Corée du Sud"];
+      document.getElementById("guide-grid").innerHTML = `
+        <div class="kpi"><span>Douanes</span><p class="muted" style="margin:4px 0 0;">${esc(g.douane)}</p></div>
+        <div class="kpi"><span>Météo</span><p class="muted" style="margin:4px 0 0;">${esc(g.meteo)}</p></div>
+        <div class="kpi"><span>Mœurs</span><p class="muted" style="margin:4px 0 0;">${esc(g.moeurs)}</p></div>
+        <div class="kpi"><span>Urgences</span><p class="muted" style="margin:4px 0 0;">${esc(g.urgences)}</p></div>
+      `;
+    }
+
+    function renderBudget() {
+      const trip = activeTrip();
+      const exps = trip ? (trip.expenses || []) : [];
+      const fore = exps.reduce((s, x) => s + Number(x.forecast||0), 0);
+      const act = exps.reduce((s, x) => s + Number(x.actual||0), 0);
+      const paid = exps.filter(x => x.paid).reduce((s, x) => s + Number(x.actual||0), 0);
+      document.getElementById("budget-kpis").innerHTML = `
+        <div class="kpi"><span>Prévu</span><strong>${eur(fore)}</strong></div>
+        <div class="kpi"><span>Réel</span><strong>${eur(act)}</strong></div>
+        <div class="kpi"><span>Payé</span><strong>${eur(paid)}</strong></div>
+        <div class="kpi"><span>Écart</span><strong>${act - fore >= 0 ? "+" : ""}${eur(act - fore)}</strong></div>
+      `;
+      document.getElementById("budget-analysis").textContent = exps.length ? `Total engagé : ${eur(act)} sur ${eur(fore)} prévus.` : "Ajoutez vos postes budgétaires.";
+      document.getElementById("exp-tbody").innerHTML = exps.map(x => `
+        <tr><td>${esc(x.label)}</td><td>${esc(x.country||"—")}</td><td>${eur(x.forecast)}</td><td>${eur(x.actual)}</td><td>${x.paid ? "✓" : "…"}</td><td><button class="btn small danger" data-delex="${x.id}">×</button></td></tr>
+      `).join("");
+      document.querySelectorAll("[data-delex]").forEach(b => b.addEventListener("click", () => {
+        trip.expenses = trip.expenses.filter(e => e.id !== b.dataset.delex); saveDB(); renderBudget();
+      }));
+      const svg = document.getElementById("budget-chart");
+      if (!exps.length) { svg.innerHTML = `<text x="24" y="100" fill="#9da6b5">Aucune dépense.</text>`; return; }
+      const W = 800, H = 190, p = 30;
+      let cf = 0, ca = 0;
+      const pts = exps.map((x, i) => { cf += Number(x.forecast||0); ca += Number(x.actual||0); return { i, cf, ca }; });
+      const mx = Math.max(100, ...pts.map(q => Math.max(q.cf, q.ca)));
+      const xOf = i => p + (i / Math.max(1, pts.length - 1)) * (W - p * 2);
+      const yOf = v => H - p - (v / mx) * (H - p * 2);
+      const line = k => pts.map((q, i) => `${i===0?"M":"L"} ${xOf(i).toFixed(1)} ${yOf(q[k]).toFixed(1)}`).join(" ");
+      svg.innerHTML = `<path d="${line("cf")}" fill="none" stroke="#56b4e9" stroke-width="3"/><path d="${line("ca")}" fill="none" stroke="#d4af76" stroke-width="3.5"/>`;
+    }
+
+    function renderAll() { renderHome(); renderImport(); renderVitrine(); renderChecklist(); renderBudget(); }
+
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => go(b.dataset.page)));
+    document.getElementById("brand-home").addEventListener("click", () => go("home"));
+    document.getElementById("btn-prev").addEventListener("click", () => { const i = PAGES.findIndex(p => p.id === currentPage); if (i > 0) go(PAGES[i-1].id); });
+    document.getElementById("btn-next").addEventListener("click", () => { const i = PAGES.findIndex(p => p.id === currentPage); if (i < PAGES.length - 1) go(PAGES[i+1].id); });
+
+    document.getElementById("top-new-trip").addEventListener("click", () => document.getElementById("dlg-trip").showModal());
+    document.getElementById("nt-cancel").addEventListener("click", () => document.getElementById("dlg-trip").close());
+    document.getElementById("nt-save").addEventListener("click", () => {
+      const name = document.getElementById("nt-name").value.trim() || "Nouveau voyage";
+      const startCountry = document.getElementById("nt-start").value;
+      const t = {
+        id: "trip-" + Date.now(), name, startCountry, stages: [], expenses: [],
+        checklist: [
+          { id: "c1", text: "Passeport valide + copie PDF hors-ligne", done: false },
+          { id: "c2", text: "Assurance & carte sans frais étrangers", done: false },
+          { id: "c3", text: "Ordonnances traduites / médicaments vérifiés", done: false }
+        ]
+      };
+      db.trips.push(t); db.activeTripId = t.id; saveDB();
+      document.getElementById("dlg-trip").close();
+      go("import"); toast(`Voyage créé (départ : ${startCountry})`);
+    });
+
+    document.getElementById("vit-start-country").addEventListener("change", e => {
+      const t = activeTrip(); if (!t) return;
+      t.startCountry = e.target.value; saveDB(); renderVitrine();
+    });
+
+    document.getElementById("btn-parse").addEventListener("click", () => {
+      const raw = document.getElementById("imp-text").value.trim(); if (!raw) return toast("Collez du texte");
+      let t = activeTrip();
+      if (!t) { t = { id: "trip-" + Date.now(), name: "Mon Voyage", startCountry: "Corée du Sud", stages: [], expenses: [], checklist: [] }; db.trips.push(t); db.activeTripId = t.id; }
+      const forced = document.getElementById("imp-country").value;
+      const reg = document.getElementById("imp-region").value;
+      const parsed = parseRawText(raw, forced, reg);
+      t.stages = dedupeStages([...(t.stages||[]), ...parsed]);
+      saveDB(); document.getElementById("imp-text").value = "";
+      toast(`${parsed.length} étape(s) classée(s) sans doublon`);
+      go("vitrine");
+    });
+
+    document.getElementById("btn-demo").addEventListener("click", () => {
+      document.getElementById("imp-text").value = `### Séoul — 4 nuits\n| Jour 1 | Arrivée à Séoul et quartier ancien. |\n### Sapporo – 4 nuits\n| Jour 1 | Arrivée à Sapporo et parc Odori. |`;
+    });
+
+    document.getElementById("btn-pdf").addEventListener("click", () => window.print());
+
+    document.getElementById("btn-build-board").addEventListener("click", () => {
+      const t = activeTrip(); if (!t) return;
+      ensureTripDefaults(t);
+      t.planner.daysCount = Math.min(180, Math.max(1, Number(document.getElementById("plan-days-count").value || 30)));
+      t.planner.startDate = document.getElementById("plan-start-date").value || "";
+      saveDB(); renderPlanner(t); toast("Cases mises à jour");
+    });
+    document.getElementById("btn-add-variant").addEventListener("click", () => {
+      const t = activeTrip(); if (!t) return;
+      ensureTripDefaults(t);
+      const name = prompt("Nom de la variante (ex : Variante C — 60j Japon seul) :");
+      if (!name || !name.trim()) return;
+      const costDelta = prompt("Écart de coût estimé (ex : -20% ou +1200 €) :") || "À chiffrer";
+      const pros = prompt("Points forts (pour) :") || "";
+      const cons = prompt("Points faibles (contre) :") || "";
+      t.variants.push({ id: "v-" + Date.now(), name: name.trim(), costDelta, pros, cons });
+      saveDB(); renderVariants(t); toast("Variante ajoutée");
+    });
+
+    document.getElementById("guide-country").addEventListener("change", renderChecklist);
+    document.getElementById("btn-add-check").addEventListener("click", () => {
+      const t = activeTrip(); if (!t) return;
+      const txt = prompt("Point à ajouter :");
+      if (txt && txt.trim()) { t.checklist.push({ id: "c-" + Date.now(), text: txt.trim(), done: false }); saveDB(); renderChecklist(); }
+    });
+
+    document.getElementById("btn-add-exp").addEventListener("click", () => { if (activeTrip()) document.getElementById("dlg-exp").showModal(); });
+    document.getElementById("ex-cancel").addEventListener("click", () => document.getElementById("dlg-exp").close());
+    document.getElementById("ex-save").addEventListener("click", () => {
+      const t = activeTrip();
+      t.expenses.push({ id: "e-" + Date.now(), label: document.getElementById("ex-label").value.trim() || "Poste", country: document.getElementById("ex-country").value.trim(), forecast: Number(document.getElementById("ex-fore").value||0), actual: Number(document.getElementById("ex-act").value||0), paid: document.getElementById("ex-paid").checked });
+      saveDB(); document.getElementById("dlg-exp").close(); renderBudget();
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
+      a.download = "mon-compagnon-voyage-v7.json"; a.click();
+    });
+    document.getElementById("btn-import-json").addEventListener("click", () => document.getElementById("file-json").click());
+    document.getElementById("file-json").addEventListener("change", async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { db = JSON.parse(await f.text()); saveDB(); renderAll(); toast("Restauré"); } catch { toast("JSON invalide"); }
+    });
+    document.getElementById("btn-reload").addEventListener("click", async () => {
+      if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+      if ("serviceWorker" in navigator) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); }
+      location.reload(true);
+    });
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      if (!confirm("Tout effacer ?")) return;
+      localStorage.removeItem(STORAGE_KEY); db = { activeTripId: null, trips: [] }; renderAll();
+    });
+
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    renderAll();
+  </script>
+</body>
+</html>
