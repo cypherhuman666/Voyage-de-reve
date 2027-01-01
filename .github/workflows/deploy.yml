@@ -1,12 +1,15 @@
 name: Publier
+
 on:
   push:
-    branches: [main]
+    branches: [principal]
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -15,11 +18,14 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o voyage-de-reve.zip -d site
+      - run: |
+          rm -rf site
+          mkdir -p site
+          unzip -o voyage.zip -d site
+          ls -la site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
       - id: d
         uses: actions/deploy-pages@v4
-        
